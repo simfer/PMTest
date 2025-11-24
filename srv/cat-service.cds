@@ -1,5 +1,6 @@
-using my.bookshop as my from '../db/schema';
+using ZGWDEMO from './external/ZGWDEMO.cds';
 
 service CatalogService {
-    @readonly entity Books as projection on my.Books;
+    @readonly
+    entity ProductCollection as projection on ZGWDEMO.ProductCollection;
 }

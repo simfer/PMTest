@@ -85,28 +85,28 @@
       "routes": [
         {
           "pattern": ":?query:",
-          "name": "BooksList",
-          "target": "BooksList"
+          "name": "ProductsList",
+          "target": "ProductsList"
         },
         {
-          "pattern": "Books({key}):?query:",
-          "name": "BooksObjectPage",
-          "target": "BooksObjectPage"
+          "pattern": "ProductCollection({key}):?query:",
+          "name": "ProductsObjectPage",
+          "target": "ProductsObjectPage"
         }
       ],
       "targets": {
-        "BooksList": {
+        "ProductsList": {
           "type": "Component",
-          "id": "BooksList",
+          "id": "ProductsList",
           "name": "sap.fe.templates.ListReport",
           "options": {
             "settings": {
-              "contextPath": "/Books",
+              "contextPath": "/ProductCollection",
               "variantManagement": "Page",
               "navigation": {
-                "Books": {
+                "ProductCollection": {
                   "detail": {
-                    "route": "BooksObjectPage"
+                    "route": "ProductsObjectPage"
                   }
                 }
               },
@@ -120,14 +120,14 @@
             }
           }
         },
-        "BooksObjectPage": {
+        "ProductsObjectPage": {
           "type": "Component",
-          "id": "BooksObjectPage",
+          "id": "ProductsObjectPage",
           "name": "sap.fe.templates.ObjectPage",
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/Books"
+              "contextPath": "/ProductCollection"
             }
           }
         }

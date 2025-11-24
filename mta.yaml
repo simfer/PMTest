@@ -7,12 +7,13 @@ modules:
     type: nodejs
     path: gen/srv
     requires:
-      - name: PMTest-db
       - name: PMTest-ias
         parameters:
           config:
             credential-type: X509_GENERATED
             app-identifier: srv
+      - name: PMTest-connectivity
+      - name: PMTest-destination-service
     provides:
       - name: srv-api
         properties:
@@ -30,13 +31,6 @@ modules:
       - PMTest-ams-policies-deployer
     properties:
       AMS_DCL_ROOT: ams/dcl
-  - name: PMTest-db-deployer
-    type: hdb
-    path: gen/db
-    requires:
-      - name: PMTest-db
-    parameters:
-      buildpack: nodejs_buildpack
   - name: PMTest-app-content
     type: com.sap.application.content
     path: .
@@ -109,11 +103,6 @@ modules:
             credential-type: X509_GENERATED
             app-identifier: ams-policy-deployer
 resources:
-  - name: PMTest-db
-    type: com.sap.xs.hdi-container
-    parameters:
-      service: hana
-      service-plan: hdi-shared
   - name: PMTest-repo-host
     type: org.cloudfoundry.managed-service
     parameters:
@@ -167,6 +156,11 @@ resources:
         authorization:
           enabled: true
         xsuaa-cross-consumption: true
+  - name: PMTest-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
 parameters:
   deploy_mode: html5-repo
   enable-parallel-deployments: true

@@ -1,22 +1,22 @@
 using CatalogService as service from '../../srv/cat-service';
-annotate service.Books with @(
+annotate service.ProductCollection with @(
     UI.FieldGroup #GeneratedGroup : {
         $Type : 'UI.FieldGroupType',
         Data : [
             {
                 $Type : 'UI.DataField',
                 Label : 'ID',
-                Value : ID,
+                Value : ProductID,
             },
             {
                 $Type : 'UI.DataField',
-                Label : 'title',
-                Value : title,
+                Label : 'Name',
+                Value : ProductName,
             },
             {
                 $Type : 'UI.DataField',
-                Label : 'stock',
-                Value : stock,
+                Label : 'Description',
+                Value : ProductDescription,
             },
         ],
     },
@@ -32,17 +32,17 @@ annotate service.Books with @(
         {
             $Type : 'UI.DataField',
             Label : 'ID',
-            Value : ID,
+            Value : ProductID,
         },
         {
             $Type : 'UI.DataField',
-            Label : 'title',
-            Value : title,
+            Label : 'Name',
+            Value : ProductName,
         },
         {
             $Type : 'UI.DataField',
-            Label : 'stock',
-            Value : stock,
+            Label : 'Description',
+            Value : ProductDescription,
         },
     ],
 );
