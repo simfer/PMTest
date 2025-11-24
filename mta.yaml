@@ -8,16 +8,28 @@ modules:
     path: gen/srv
     requires:
       - name: PMTest-db
-      - name: PMTest-auth
+      - name: PMTest-ias
+        parameters:
+          config:
+            credential-type: X509_GENERATED
+            app-identifier: srv
     provides:
       - name: srv-api
         properties:
           srv-url: ${default-url}
+          srv-cert-url: '${protocol}://${default-host}.cert.${default-domain}'
     parameters:
       buildpack: nodejs_buildpack
       instances: 1
+      routes:
+        - route: "${default-url}"
+        - route: "${default-host}.cert.${default-domain}"
     build-parameters:
       builder: npm-ci
+    deployed-after:
+      - PMTest-ams-policies-deployer
+    properties:
+      AMS_DCL_ROOT: ams/dcl
   - name: PMTest-db-deployer
     type: hdb
     path: gen/db
@@ -62,16 +74,40 @@ modules:
         group: destinations
         properties:
           name: srv-api # must be used in xs-app.json as well
-          url: ~{srv-url}
+          url: ~{srv-cert-url}
           forwardAuthToken: true
-      - name: PMTest-auth
+          forwardAuthCertificates: true
+          strictSSL: true
       - name: PMTest-repo-runtime
       - name: PMTest-destination-service
+      - name: PMTest-ias
+        parameters:
+          config:
+            credential-type: X509_GENERATED
+            app-identifier: approuter
     provides:
       - name: app-api
         properties:
           app-protocol: ${protocol}
           app-uri: ${default-uri}
+
+  - name: PMTest-ams-policies-deployer
+    type: javascript.nodejs
+    path: gen/policies
+    parameters:
+      buildpack: nodejs_buildpack
+      no-route: true
+      no-start: true
+      tasks:
+        - name: deploy-dcl
+          command: npm start
+          memory: 512M
+    requires:
+      - name: PMTest-ias
+        parameters:
+          config:
+            credential-type: X509_GENERATED
+            app-identifier: ams-policy-deployer
 resources:
   - name: PMTest-db
     type: com.sap.xs.hdi-container
@@ -107,20 +143,30 @@ resources:
       service: destination
       service-name: PMTest-destination-service
       service-plan: lite
-  - name: PMTest-auth
+  - name: PMTest-ias
     type: org.cloudfoundry.managed-service
-    parameters:
-      service: xsuaa
-      service-plan: application
-      path: ./xs-security.json
-      config:
-        xsappname: PMTest-${org}-${space}
-        tenant-mode: dedicated
-        oauth2-configuration:
-          redirect-uris:
-            - https://*~{app-api/app-uri}/**
     requires:
       - name: app-api
+    parameters:
+      service: identity
+      service-name: PMTest-ias
+      service-plan: application
+      config:
+        provided-apis:
+          - name: PMTest-ias-api
+            description: API exposed by the application
+        display-name: PMTest
+        oauth2-configuration:
+          token-policy:
+            access-token-format: "jwt"
+          redirect-uris:
+            - ~{app-api/app-protocol}://*.~{app-api/app-uri}/login/callback
+            - ~{app-api/app-protocol}://~{app-api/app-uri}/login/callback
+          post-logout-redirect-uris:
+            - ~{app-api/app-protocol}://*.~{app-api/app-uri}/*/logout.html
+        authorization:
+          enabled: true
+        xsuaa-cross-consumption: true
 parameters:
   deploy_mode: html5-repo
   enable-parallel-deployments: true

@@ -1,0 +1,12 @@
+{
+    "authorization": {
+      "enabled":true
+    },
+    "provided-apis": [
+        {
+          "name": "PMTest-api",
+          "description": "api exposed by PMTest app"
+        }
+      ],
+    "display-name": "PMTest-ias-simmaco"
+}
